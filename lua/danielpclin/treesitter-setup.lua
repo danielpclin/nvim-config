@@ -21,17 +21,6 @@ vim.defer_fn(function()
     end
   end
 
-  -- Incremental selection
-  vim.keymap.set("n", "<CR>", function()
-    require("nvim-treesitter.incremental_selection").init()
-  end, { desc = "Init treesitter selection" })
-  vim.keymap.set("x", "<CR>", function()
-    require("nvim-treesitter.incremental_selection").increment()
-  end, { desc = "Increment treesitter selection" })
-  vim.keymap.set("x", "<BS>", function()
-    require("nvim-treesitter.incremental_selection").decrement()
-  end, { desc = "Decrement treesitter selection" })
-
   -- Textobjects
   require("nvim-treesitter-textobjects").setup({
     select = {
