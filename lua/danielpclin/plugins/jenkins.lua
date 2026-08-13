@@ -152,6 +152,7 @@ function M.build_interactive()
     "jupiter",
     "firefly",
     "fireflyalc",
+    "firefly,fireflyalc,fireflyextender",
     "andytowngateway",
     "crane",
     "patria,merci,jupiter,firefly,andytowngateway",
