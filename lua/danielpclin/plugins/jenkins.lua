@@ -78,13 +78,21 @@ function M.build(opts)
 
   local cmd = curl_cmd(job_path .. "/buildWithParameters", "POST", params)
   if not cmd then return end
+  -- Without --fail, curl exits 0 on HTTP 4xx/5xx and rejected triggers look successful
+  table.insert(cmd, 2, "--fail")
 
   vim.fn.jobstart(cmd, {
     on_exit = function(_, code)
       if code == 0 then
-        vim.notify("Build triggered: " .. params.hardware .. " @ " .. params.branch, vim.log.levels.INFO)
+        vim.notify(
+          string.format(
+            "Build triggered: %s @ %s (buildenv=%s relenv=%s)",
+            params.hardware, params.branch, params.buildenv, params.relenv
+          ),
+          vim.log.levels.INFO
+        )
       else
-        vim.notify("Failed to trigger build", vim.log.levels.ERROR)
+        vim.notify("Failed to trigger build (HTTP error, curl exit " .. code .. ")", vim.log.levels.ERROR)
       end
     end,
   })
