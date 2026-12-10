@@ -1,8 +1,6 @@
 -- [[ Configure Treesitter ]]
--- See `:help nvim-treesitter` (main branch). Highlighting and folds come from
--- Neovim itself; nvim-treesitter provides parsers, queries and indentexpr.
+-- See `:help nvim-treesitter`
 
--- Parsers to keep installed. Requires `tree-sitter` CLI and a C compiler.
 local ensure_installed = {
   "c",
   "cpp",
@@ -87,9 +85,6 @@ local move_maps = {
   { "[L", "goto_previous_end", "@loop.outer", "textobjects", "Prev loop end" },
 }
 
--- Buffer-local maps, set only where a parser is active. Being buffer-local
--- they also take precedence over global maps, like the old master-branch
--- attach behaviour.
 local function set_buffer_maps(buf)
   for _, m in ipairs(select_maps) do
     vim.keymap.set({ "x", "o" }, m[1], function()
@@ -102,7 +97,7 @@ local function set_buffer_maps(buf)
     end, { buffer = buf, desc = m[5] })
   end
 
-  -- Incremental selection, using Neovim's built-in `an` / `in` (:h v_an).
+  -- Incremental selection (:h v_an)
   vim.keymap.set("n", "<CR>", "van", { buffer = buf, remap = true, desc = "Start node selection" })
   vim.keymap.set("x", "<CR>", "an", { buffer = buf, remap = true, desc = "Expand to parent node" })
   vim.keymap.set("x", "<BS>", "in", { buffer = buf, remap = true, desc = "Shrink to child node" })
@@ -113,7 +108,6 @@ vim.api.nvim_create_autocmd("FileType", {
   desc = "Start treesitter highlight, indent and textobjects",
   callback = function(args)
     local buf = args.buf
-    -- Fails (and we skip) when no parser is installed for this filetype.
     if not pcall(vim.treesitter.start, buf) then
       return
     end
