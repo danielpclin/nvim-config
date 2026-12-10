@@ -78,9 +78,12 @@ return {
 
   {
     -- Highlight, edit, and navigate code
+    -- Configured in danielpclin/treesitter-setup.lua
     "nvim-treesitter/nvim-treesitter",
+    branch = "main",
+    lazy = false, -- main branch does not support lazy-loading
     dependencies = {
-      "nvim-treesitter/nvim-treesitter-textobjects",
+      { "nvim-treesitter/nvim-treesitter-textobjects", branch = "main" },
     },
     build = ":TSUpdate",
   },
