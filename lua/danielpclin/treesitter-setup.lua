@@ -5,6 +5,7 @@ vim.defer_fn(function()
   require("nvim-treesitter").install({
     "c", "cpp", "go", "lua", "python", "rust",
     "tsx", "javascript", "typescript", "vimdoc", "vim", "bash",
+    "yaml", "json",
   }, { summary = false }):wait(30000)
 
   -- Enable highlighting for current and future buffers

@@ -50,7 +50,13 @@ vim.keymap.set("n", "<leader>rw", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left>
 -- vim.keymap.set("n", "]d", function()
 -- 	vim.diagnostic.jump({ count = 1, float = true })
 -- end, { desc = "Go to next diagnostic message" })
-vim.diagnostic.config { jump = { float = true } }
+vim.diagnostic.config {
+  jump = {
+    on_jump = function(_, bufnr)
+      vim.diagnostic.open_float { bufnr = bufnr, scope = "cursor", focus = false }
+    end,
+  },
+}
 vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float, { desc = "Open floating diagnostic message" })
 -- TODO: conflict with persistance.nvim and is available via trouble
 -- vim.keymap.set("n", "<leader>q", vim.diagnostic.setloclist, { desc = "Open diagnostic [Q]uickfix list" })
