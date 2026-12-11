@@ -26,11 +26,20 @@ return {
       vim.keymap.set("n", "<leader>gb", ":Git branch ", { desc = "[G]it [B]ranch" })
       vim.keymap.set("n", "<leader>go", ":Git checkout ", { desc = "[G]it Check[O]ut" })
 
+      -- Resolve the main repo dir (works from the main checkout or any worktree)
+      -- and return its parent dir + name. Uses the git common dir so repo names
+      -- containing dashes (e.g. node-automation) are preserved intact.
+      local function worktree_root()
+        local out = vim.fn.systemlist({ "git", "rev-parse", "--path-format=absolute", "--git-common-dir" })
+        local common = (vim.v.shell_error == 0 and out[1]) or nil
+        local repo = common and common:gsub("/%.git/?$", "") or vim.fn.getcwd()
+        local parent, project = repo:match("^(.+)/([^/]+)$")
+        return parent or vim.fn.getcwd(), project or "project"
+      end
+
       -- Worktree add for eero projects (new feature branch)
       vim.keymap.set("n", "<leader>gwa", function()
-        local cwd = vim.fn.getcwd()
-        local project = cwd:match("([^/]+)$"):match("^([%w_]+)") or "project"
-        local parent = cwd:match("(.+)/[^/]+$")
+        local parent, project = worktree_root()
 
         vim.ui.input({ prompt = "Ticket (e.g. CONN-12345): " }, function(ticket)
           if not ticket or ticket == "" then return end
@@ -45,9 +54,7 @@ return {
 
       -- Worktree add for existing branch (main/release)
       vim.keymap.set("n", "<leader>gwb", function()
-        local cwd = vim.fn.getcwd()
-        local project = cwd:match("([^/]+)$"):match("^([%w_]+)") or "project"
-        local parent = cwd:match("(.+)/[^/]+$")
+        local parent, project = worktree_root()
 
         vim.ui.input({ prompt = "Branch (e.g. main, v7.14.0): " }, function(branch)
           if not branch or branch == "" then return end
